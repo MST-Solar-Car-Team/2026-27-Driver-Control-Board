@@ -2,38 +2,47 @@
 
 class ControllerBoard {
   private:
-    //Define Pinouts
-    enum pinoutNo {
-      pinErrorIO = 9,
-      PinBrake = 10,
-      PinHorn = 11
-    };
+    SimplePinoutNode* brakePin;
+    SimplePinoutNode* hornPin;
 
-    bool braking = false;
-    bool hornActive = false;
-    bool blinkLeftActive = false;
-    bool blinkRightActive = false;
-
-    float currentSpeed = 0.00;
-    float wheelAngle;
-
-    void sendToPin(int pinNo, bool sendVal) {
-      Serial.println(pinNo, sendVal);
-      digitalWrite(pinNo, sendVal);
+    //input a pins number and if the pulse is high (1) or not. Outputs to pin.
+    void sendToPin(SimplePinoutNode* pinoutNode, bool pulseHigh) {
+      digitalWrite(pinoutNode->pinNo, pulseHigh);
     }
 
   public:
     ControllerBoard() {
       Serial.println("ControllerBoard Initialization");
-    }
-    int getWheelAngle() {
-      return wheelAngle;
-    }
-    void examplePrint() {
-      sendToPin(PinHorn, true);
-      sendToPin(PinBrake, true);
+      brakePin = new SimplePinoutNode("Brake", 10);
     }
 };
+
+//Used for pinouts where only bool are sent.
+class SimplePinoutNode {
+  public:
+    bool status;
+    int pinNo;
+    String name;
+
+
+    SimplePinoutNode(String inName, int inputPinNo) {
+      name = inName;
+      pinNo = inputPinNo;
+      status = false;
+      Serial.printf("{0} - Pin #{1}.     Status: {2}", name, pinNo, status);
+    }
+    bool getStatus() {
+      return status;
+    }
+    void setStatus(bool newStatus) {
+      status = setStatus;
+    }
+    void sendStatus() {
+      digitalWrite(pinNo, status);
+    }
+};
+
+
 // put function declarations here:
 int myFunction(int, int);
 ControllerBoard controller;
