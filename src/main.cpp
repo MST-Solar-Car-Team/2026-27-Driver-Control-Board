@@ -1,48 +1,7 @@
 #include <Arduino.h>
 
-class ControllerBoard {
-  private:
-    //Really dirty pointer declarations.
-    //If possible, it'd be nice to make this less ugly and more streamlined.
-    SimplePinoutNode* Can_RX1       = newPinout("Can_RX1",       1);
-    SimplePinoutNode* Can_RX2       = newPinout("Can_RX2",       2);
-    SimplePinoutNode* Dio1          = newPinout("Dio1",          3);
-    SimplePinoutNode* Dio2          = newPinout("Dio2",          4);
-    SimplePinoutNode* Dio3          = newPinout("Dio3",          5);
-    SimplePinoutNode* Dio4          = newPinout("Dio4",          6);
-    SimplePinoutNode* Dio5          = newPinout("Dio5",          7);
-    SimplePinoutNode* ErrorIO       = newPinout("ErrorIO",       8);
-    SimplePinoutNode* HornIO        = newPinout("HornIO",        9);
-    SimplePinoutNode* BrakeIO       = newPinout("BrakeIO",       10);
-    SimplePinoutNode* BrakeRelay    = newPinout("BrakeRelay",    11);
-    SimplePinoutNode* LeftSignalIO  = newPinout("LeftSignalIO",  12);
-    SimplePinoutNode* RightSignalIO = newPinout("RightSignalIO", 13);
-    SimplePinoutNode* BattRelay     = newPinout("BattRelay",     20);
-    SimplePinoutNode* Throttle1IO   = newPinout("Throttle1IO",   23);
-    SimplePinoutNode* Throttle2IO   = newPinout("Throttle1IO",   24);
-    SimplePinoutNode* USART_TX      = newPinout("USART_TX",      27);
-    SimplePinoutNode* USART_RX      = newPinout("USART_RX",      28);
-    SimplePinoutNode* CanTx0        = newPinout("CanTx0",        29);
-    SimplePinoutNode* CanRx0        = newPinout("CanRx0",        30);
-
-    //Class Declarations
-    SimplePinoutNode* newPinout(String inName, int inNo) {
-      return new SimplePinoutNode(inName, inNo);
-    }
-
-
-  public:
-
-    //Constructor
-    ControllerBoard() {
-      Serial.println("ControllerBoard Initialization");
-    }
-
-    //input a pins number and if the pulse is high (1) or not. Outputs to pin.
-    void sendToPin(SimplePinoutNode* pinoutNode, bool pulseHigh) {
-      digitalWrite(pinoutNode->pinNo, pulseHigh);
-    }
-};
+class Controllerboard;
+class SimplePinoutNode;
 
 //Used for pinouts where only bool are sent.
 class SimplePinoutNode {
@@ -63,30 +22,106 @@ class SimplePinoutNode {
     }
 
     void setStatus(bool newStatus) {
-      status = setStatus;
+      status = newStatus;
     }
     void sendStatus() {
       digitalWrite(pinNo, status);
     }
 };
 
+class ControllerBoard {
+  private:
+    //Really dirty pointer declarations.
+    SimplePinoutNode* Can_RX1;
+    SimplePinoutNode* Can_RX2;
+    SimplePinoutNode* Dio1;
+    SimplePinoutNode* Dio2;
+    SimplePinoutNode* Dio3;
+    SimplePinoutNode* Dio4;
+    SimplePinoutNode* Dio5;
+    SimplePinoutNode* ErrorIO;
+    SimplePinoutNode* HornIO;
+    SimplePinoutNode* BrakeIO;
+    SimplePinoutNode* BrakeRelay;
+    SimplePinoutNode* LeftSignalIO;
+    SimplePinoutNode* RightSignalIO;
+    SimplePinoutNode* BattRelay;
+    SimplePinoutNode* Throttle1IO;
+    SimplePinoutNode* Throttle2IO;
+    SimplePinoutNode* USART_TX;
+    SimplePinoutNode* USART_RX;
+    SimplePinoutNode* CanTx0;
+    SimplePinoutNode* CanRx0;
 
-// put function declarations here:
-int myFunction(int, int);
+    SimplePinoutNode* pinoutArr[53];
+
+    //Function Declarations-----------------------------
+
+    //Define  a new pinout location and add it to the array.
+    void newPinout(SimplePinoutNode* &inPtr, String inName, int inNo) {
+      inPtr = new SimplePinoutNode(inName, inNo);
+      pinoutArr[inNo - 1] = inPtr;
+      Serial.printf("Declared Pin #%i: %s\n", inNo, inName);
+    }
+    //Define all the pinouts.
+    void definePinouts() {
+      newPinout(Can_RX1, "Can_RX1", 1);
+      newPinout(Can_RX2, "Can_RX2", 2);
+      newPinout(Dio1, "Dio1", 3);
+      newPinout(Dio2, "Dio2", 4);
+      newPinout(Dio3, "Dio3", 5);
+      newPinout(Dio4, "Dio4", 6);
+      newPinout(Dio5, "Dio5", 7);
+      newPinout(ErrorIO, "ErrorIO", 8);
+      newPinout(HornIO, "HornIO", 9);
+      newPinout(BrakeIO, "BrakeIO", 10);
+      newPinout(BrakeRelay, "BrakeRelay", 11);
+      newPinout(LeftSignalIO, "LeftSignalIO", 12);
+      newPinout(RightSignalIO, "RightSignalIO", 13);
+      newPinout(BattRelay, "BattRelay", 20);
+      newPinout(Throttle1IO, "Throttle1IO", 23);
+      newPinout(Throttle2IO, "Throttle1IO", 24);
+      newPinout(USART_TX, "USART_TX", 27);
+      newPinout(USART_RX, "USART_RX", 28);
+      newPinout(CanTx0, "CanTx0", 29);
+      newPinout(CanRx0, "CanRx0", 30);
+    }
+
+  public:
+
+    //Constructor
+    ControllerBoard() {
+      Serial.println("ControllerBoard Initialization");
+      definePinouts();
+    }
+
+    //input a pins number and if the pulse is high (1) or not. Outputs to pin.
+    void sendToPin(SimplePinoutNode* pinoutNode, bool pulseHigh) {
+      digitalWrite(pinoutNode->pinNo, pulseHigh);
+    }
+
+    void pingSerial(){
+      Serial.println("Pinged Serial.");
+    }
+};
+
+
+//Put Function Declarations here:
+int myFunction(int x, int y) {
+  return x + y;
+}
+
+//Put Variable Declarations here.
 ControllerBoard controller;
 
+//Setup and Loop.
 void setup() {
   // put your setup code here, to run once:
-  int result = myFunction(2, 3);
-  printf("Setup");
+  Serial.begin(115200);
+  delay(1000);
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
   Serial.println("loop");
-}
-
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
 }
