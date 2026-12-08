@@ -3,6 +3,30 @@
 class Controllerboard;
 class SimplePinoutNode;
 
+//Define a name for each pinout location.
+enum pinouts {
+  Can_RX1 = 1,
+  Can_RX2 = 2,
+  Dio1 = 3,
+  Dio2 = 4,
+  Dio3 = 5,
+  Dio4 = 6,
+  Dio5 = 7,
+  ErrorIO = 8,
+  HornIO = 9,
+  BrakeIO = 10,
+  BrakeRelay = 11,
+  LeftSignalIO = 12,
+  RightSignalIO = 13,
+  BattRelay = 20,
+  Throttle1IO = 23,
+  Throttle2IO = 24,
+  USART_TX = 27,
+  USART_RX = 28,
+  CanTx0 = 29,
+  CanRx0 = 30
+};
+
 //Used for pinouts where only bool are sent.
 class SimplePinoutNode {
   public:
@@ -31,60 +55,39 @@ class SimplePinoutNode {
 
 class ControllerBoard {
   private:
-    //Really dirty pointer declarations.
-    SimplePinoutNode* Can_RX1;
-    SimplePinoutNode* Can_RX2;
-    SimplePinoutNode* Dio1;
-    SimplePinoutNode* Dio2;
-    SimplePinoutNode* Dio3;
-    SimplePinoutNode* Dio4;
-    SimplePinoutNode* Dio5;
-    SimplePinoutNode* ErrorIO;
-    SimplePinoutNode* HornIO;
-    SimplePinoutNode* BrakeIO;
-    SimplePinoutNode* BrakeRelay;
-    SimplePinoutNode* LeftSignalIO;
-    SimplePinoutNode* RightSignalIO;
-    SimplePinoutNode* BattRelay;
-    SimplePinoutNode* Throttle1IO;
-    SimplePinoutNode* Throttle2IO;
-    SimplePinoutNode* USART_TX;
-    SimplePinoutNode* USART_RX;
-    SimplePinoutNode* CanTx0;
-    SimplePinoutNode* CanRx0;
-
-    SimplePinoutNode* pinoutArr[53];
+    SimplePinoutNode* pin[60]{};
 
     //Function Declarations-----------------------------
 
     //Define  a new pinout location and add it to the array.
-    void newPinout(SimplePinoutNode* &inPtr, String inName, int inNo) {
-      inPtr = new SimplePinoutNode(inName, inNo);
-      pinoutArr[inNo - 1] = inPtr;
+    void newPinout(int inNo, String inName) {
+      pin[inNo] = new SimplePinoutNode(inName, inNo);
       Serial.printf("Declared Pin #%i: %s\n", inNo, inName);
     }
+
     //Define all the pinouts.
+    // newPinout([enumerator name], "[enumerator name]")
     void definePinouts() {
-      newPinout(Can_RX1, "Can_RX1", 1);
-      newPinout(Can_RX2, "Can_RX2", 2);
-      newPinout(Dio1, "Dio1", 3);
-      newPinout(Dio2, "Dio2", 4);
-      newPinout(Dio3, "Dio3", 5);
-      newPinout(Dio4, "Dio4", 6);
-      newPinout(Dio5, "Dio5", 7);
-      newPinout(ErrorIO, "ErrorIO", 8);
-      newPinout(HornIO, "HornIO", 9);
-      newPinout(BrakeIO, "BrakeIO", 10);
-      newPinout(BrakeRelay, "BrakeRelay", 11);
-      newPinout(LeftSignalIO, "LeftSignalIO", 12);
-      newPinout(RightSignalIO, "RightSignalIO", 13);
-      newPinout(BattRelay, "BattRelay", 20);
-      newPinout(Throttle1IO, "Throttle1IO", 23);
-      newPinout(Throttle2IO, "Throttle1IO", 24);
-      newPinout(USART_TX, "USART_TX", 27);
-      newPinout(USART_RX, "USART_RX", 28);
-      newPinout(CanTx0, "CanTx0", 29);
-      newPinout(CanRx0, "CanRx0", 30);
+      newPinout(Can_RX1, "Can_RX1");
+      newPinout(Can_RX2, "Can_RX2");
+      newPinout(Dio1, "Dio1");
+      newPinout(Dio2, "Dio2");
+      newPinout(Dio3, "Dio3");
+      newPinout(Dio4, "Dio4");
+      newPinout(Dio5, "Dio5");
+      newPinout(ErrorIO, "ErrorIO");
+      newPinout(HornIO, "HornIO");
+      newPinout(BrakeIO, "BrakeIO");
+      newPinout(BrakeRelay, "BrakeRelay");
+      newPinout(LeftSignalIO, "LeftSignalIO");
+      newPinout(RightSignalIO, "RightSignalIO");
+      newPinout(BattRelay, "BattRelay");
+      newPinout(Throttle1IO, "Throttle1IO");
+      newPinout(Throttle2IO, "Throttle1IO");
+      newPinout(USART_TX, "USART_TX");
+      newPinout(USART_RX, "USART_RX");
+      newPinout(CanTx0, "CanTx0");
+      newPinout(CanRx0, "CanRx0");
     }
 
   public:
@@ -100,18 +103,19 @@ class ControllerBoard {
       digitalWrite(pinoutNode->pinNo, pulseHigh);
     }
 
+    //Just here for debug.
     void pingSerial(){
       Serial.println("Pinged Serial.");
     }
 };
 
 
-//Put Function Declarations here:
+//Put Function Declarations here--------------------
 int myFunction(int x, int y) {
   return x + y;
 }
 
-//Put Variable Declarations here.
+//Put Variable Declarations here--------------------
 ControllerBoard controller;
 
 //Setup and Loop.
