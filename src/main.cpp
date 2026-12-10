@@ -27,13 +27,15 @@ enum pinouts {
   CanRx0 = 30
 };
 
-//Used for pinouts where only bool are sent.
+//Used for pinouts where only bool are sent. Subclasses should be used for more complex pinouts.
 class SimplePinoutNode {
-  public:
+  private:
     bool status;
     int pinNo;
     String name;
+  public:
 
+    //Constructor
     SimplePinoutNode(String inName, int inputPinNo) {
       name = inName;
       pinNo = inputPinNo;
@@ -41,32 +43,45 @@ class SimplePinoutNode {
       Serial.printf("{0} - Pin #{1}.     Status: {2}", name, pinNo, status);
     }
     
+    //Poll the last obtained status. Does not Poll. If you want to poll, use Poll Status.
     bool getStatus() {
       return status;
     }
 
-    void setStatus(bool newStatus) {
+    //TODO#########################
+    //Poll the status of the pinout. Returns the status
+    bool pollStatus(){
+      //status = 
+      return getStatus();
+    }
+
+    //Manually set the status. Shouldn't be used at all in final code.
+    void statusOverride(bool newStatus) {
       status = newStatus;
     }
+
+    //Send a boolean over the pinout.
     void sendStatus() {
       digitalWrite(pinNo, status);
     }
 };
 
+//The main body of our system. We should only instantiate one of these.
 class ControllerBoard {
   private:
-    SimplePinoutNode* pin[60]{};
 
+    //An array containing pointers to each of our pinouts. Pinouts not defined point to nullptr.
+    SimplePinoutNode* pin[55]{nullptr};
     //Function Declarations-----------------------------
 
-    //Define  a new pinout location and add it to the array.
+    //Define a single new pinout location and add it to the array.
     void newPinout(int inNo, String inName) {
       pin[inNo] = new SimplePinoutNode(inName, inNo);
       Serial.printf("Declared Pin #%i: %s\n", inNo, inName);
     }
 
     //Define all the pinouts.
-    // newPinout([enumerator name], "[enumerator name]")
+    //newPinout([enumerator name], "[enumerator name]")
     void definePinouts() {
       newPinout(Can_RX1, "Can_RX1");
       newPinout(Can_RX2, "Can_RX2");
@@ -99,13 +114,24 @@ class ControllerBoard {
     }
 
     //input a pins number and if the pulse is high (1) or not. Outputs to pin.
-    void sendToPin(SimplePinoutNode* pinoutNode, bool pulseHigh) {
-      digitalWrite(pinoutNode->pinNo, pulseHigh);
+    //Example Input: sendToPin(ErrorIO, true); sendToPin(8, false);
+    void sendToPin(int pinNo, bool pulseHigh) {
+      digitalWrite(pinNo, pulseHigh);
+    }
+
+    //Get a pins status. If polling=true it'll poll the pin, otherwise it'll use the last polled status.
+    //Example Input: getFromPin(ErrorIO); getFromPin(8, true); getFromPin(ErrorIO, false);
+    bool getFromPin(int pinNo, bool polling=false) {
+      if (polling) return pin[pinNo]->pollStatus();
+      return pin[pinNo]->getStatus();
     }
 
     //Just here for debug.
-    void pingSerial(){
-      Serial.println("Pinged Serial.");
+    void pingSerial(String message = ""){
+      if (message == ""){
+        Serial.printf("Ping Message: %s\n", message);
+      }
+      Serial.println("Ping.");
     }
 };
 
@@ -118,14 +144,15 @@ int myFunction(int x, int y) {
 //Put Variable Declarations here--------------------
 ControllerBoard controller;
 
-//Setup and Loop.
+//Setup and Loop.-----------------------------------
+
+// put your setup code here, to run once:
 void setup() {
-  // put your setup code here, to run once:
   Serial.begin(115200);
   delay(1000);
 }
 
+// put your main code here, to run repeatedly:
 void loop() {
-  // put your main code here, to run repeatedly:
   Serial.println("loop");
 }
